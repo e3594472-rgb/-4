@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=0.9">
+    <title>Tic-Tac-Toe Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 1.6em;
+        }
+
+        .round-indicator {
+            text-align: center;
+            padding: 8px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 1em;
+            font-weight: bold;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 10px;
+            padding: 8px;
+            background: #fff3cd;
+            border-radius: 10px;
+        }
+
+        .score {
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        .score-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .player-info {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 10px;
+        }
+
+        .player {
+            text-align: center;
+            padding: 8px 15px;
+            border-radius: 10px;
+            transition: all 0.3s;
+            border: 3px solid transparent;
+        }
+
+        .player.active {
+            background: #667eea;
+            color: white;
+            transform: scale(1.05);
+            border-color: #f5576c;
+        }
+
+        .player-icon {
+            font-size: 2em;
+            margin-bottom: 3px;
+        }
+
+        .player-name {
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background: #f8f9fa;
+            border: 3px solid #667eea;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .cell:hover:not(.taken) {
+            background: #e9ecef;
+            transform: scale(1.05);
+        }
+
+        .cell.taken {
+            cursor: not-allowed;
+        }
+
+        .cell.girl1 { 
+            color: #ff69b4;
+            text-shadow: 0 0 10px rgba(255, 105, 180, 0.5);
+        }
+        .cell.girl2 { 
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+        }
+        .cell.boy1 { 
+            color: #4682b4;
+            text-shadow: 0 0 10px rgba(70, 130, 180, 0.5);
+        }
+        .cell.boy2 { 
+            color: #708090;
+            text-shadow: 0 0 10px rgba(112, 128, 144, 0.5);
+        }
+
+        /* Winning cells effect */
+        .cell.winner {
+            animation: winPulse 0.8s ease-in-out infinite alternate;
+            border-width: 4px;
+        }
+
+        .cell.winner.girl1 {
+            background: linear-gradient(135deg, #ff69b4 0%, #ffb6c1 100%);
+            box-shadow: 0 0 20px rgba(255, 105, 180, 0.8);
+            border-color: #ff1493;
+        }
+
+        .cell.winner.girl2 {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+            border-color: #ffa500;
+        }
+
+        /* НОВЫЕ ЦВЕТА ПОБЕДЫ ДЛЯ МАЛЬЧИКОВ */
+        .cell.winner.boy1 {
+            background: linear-gradient(135deg, #2d3748 0%, #718096 50%, #cbd5e0 100%);
+            box-shadow: 0 0 30px rgba(160, 174, 192, 0.9);
+            border-color: #e5e4e2;
+            -webkit-text-fill-color: white;
+            color: white;
+        }
+
+        .cell.winner.boy2 {
+            background: linear-gradient(135deg, #744210 0%, #b7791f 50%, #fbbf24 100%);
+            box-shadow: 0 0 30px rgba(180, 83, 9, 0.9);
+            border-color: #fbbf24;
+            -webkit-text-fill-color: white;
+            color: white;
+        }
+
+        @keyframes winPulse {
+            0% {
+                transform: scale(1);
+            }
+            100% {
+                transform: scale(1.1);
+            }
+        }
+
+        .buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            font-size: 0.9em;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            font-weight: bold;
+        }
+
+        .btn-round {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-new {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .status {
+            text-align: center;
+            margin: 10px 0;
+            font-size: 1em;
+            color: #667eea;
+            font-weight: bold;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .winner-message {
+            text-align: center;
+            font-size: 1.2em;
+            color: #28a745;
+            margin-top: 12px;
+            padding: 10px;
+            background: #d4edda;
+            border-radius: 10px;
+            display: none;
+            animation: celebrate 0.5s ease-in-out;
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Quiz Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 10px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h2 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 1.4em;
+        }
+
+        .question {
+            font-size: 1em;
+            margin-bottom: 15px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .option {
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95em;
+            text-align: left;
+        }
+
+        .option:hover:not(.disabled) {
+            background: #667eea;
+            color: white;
+        }
+
+        .option.correct {
+            background: #28a745 !important;
+            color: white !important;
+            border-color: #28a745 !important;
+        }
+
+        .option.wrong {
+            background: #dc3545 !important;
+            color: white !important;
+            border-color: #dc3545 !important;
+        }
+
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .questions-left {
+            text-align: center;
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 10px;
+            padding: 5px;
+            background: #f0f0f0;
+            border-radius: 5px;
+        }
+
+        /* Mobile optimization */
+        @media (max-width: 480px) {
+            .game-container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 1.4em;
+            }
+            
+            .cell {
+                font-size: 1.8em;
+            }
+            
+            .player-icon {
+                font-size: 1.7em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🎮 Tic-Tac-Toe</h1>
+        
+        <div class="round-indicator" id="roundIndicator">
+            🌸 Round 1: Girls Battle! 🌻
+        </div>
+
+        <div class="score-board">
+            <div class="score">
+                <div>Girls</div>
+                <div class="score-value" id="girlsScore">0</div>
+            </div>
+            <div class="score">
+                <div>Boys</div>
+                <div class="score-value" id="boysScore">0</div>
+            </div>
+        </div>
+
+        <div class="player-info">
+            <div class="player active" id="player1">
+                <div class="player-icon" id="player1Icon">🌸</div>
+                <div class="player-name" id="player1Name">Girl 1</div>
+            </div>
+            <div class="player" id="player2">
+                <div class="player-icon" id="player2Icon">🌻</div>
+                <div class="player-name" id="player2Name">Girl 2</div>
+            </div>
+        </div>
+
+        <div class="board" id="board">
+            <div class="cell" data-index="0"></div>
+            <div class="cell" data-index="1"></div>
+            <div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div>
+            <div class="cell" data-index="4"></div>
+            <div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div>
+            <div class="cell" data-index="7"></div>
+            <div class="cell" data-index="8"></div>
+        </div>
+
+        <div class="status" id="status">Girl 1's turn!</div>
+        <div class="winner-message" id="winnerMessage"></div>
+
+        <div class="buttons">
+            <button class="btn btn-round" onclick="switchRound()">🔄 Switch Round</button>
+            <button class="btn btn-new" onclick="newGame()">🆕 New Game</button>
+        </div>
+    </div>
+
+    <!-- Quiz Modal -->
+    <div class="modal" id="quizModal">
+        <div class="modal-content">
+            <h2>📝 Answer to Play!</h2>
+            <div class="question" id="questionText"></div>
+            <div class="options" id="options"></div>
+            <div class="questions-left" id="questionsLeft"></div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "My grandpa is the _______ person in our family.",
+                options: ["a) older", "b) oldest", "c) old"],
+                correct: 1
+            },
+            {
+                question: "This car is _______ than that bike.",
+                options: ["a) faster", "b) fastest", "c) fast"],
+                correct: 0
+            },
+            {
+                question: "English is _______ than Science.",
+                options: ["a) gooder", "b) better", "c) good"],
+                correct: 1
+            },
+            {
+                question: "This is the _______ day of my life.",
+                options: ["a) badder", "b) worst", "c) bad"],
+                correct: 1
+            },
+            {
+                question: "Summer is _______ than spring.",
+                options: ["a) hotter", "b) hottest", "c) hot"],
+                correct: 0
+            },
+            {
+                question: "Who is the _______ in your family?",
+                options: ["a) louder", "b) loudest", "c) loud"],
+                correct: 1
+            },
+            {
+                question: "She is _______ than her brother.",
+                options: ["a) kinder", "b) kindest", "c) kind"],
+                correct: 0
+            },
+            {
+                question: "He tells the _______ jokes in the class.",
+                options: ["a) funnier", "b) funniest", "c) funny"],
+                correct: 1
+            },
+            {
+                question: "My dog is _______ than your cat.",
+                options: ["a) cleverer", "b) cleverest", "c) clever"],
+                correct: 0
+            },
+            {
+                question: "This is the _______ street in the city.",
+                options: ["a) shorter", "b) shortest", "c) short"],
+                correct: 1
+            },
+            {
+                question: "The red flower is _______ than the white one.",
+                options: ["a) prettier", "b) prettiest", "c) pretty"],
+                correct: 0
+            },
+            {
+                question: "The turtle is the _______ animal in the race.",
+                options: ["a) slower", "b) slowest", "c) slow"],
+                correct: 1
+            },
+            {
+                question: "This test is _______ than the last one.",
+                options: ["a) easier", "b) easiest", "c) easy"],
+                correct: 0
+            },
+            {
+                question: "Who is the _______ boy in the class?",
+                options: ["a) taller", "b) tallest", "c) tall"],
+                correct: 1
+            },
+            {
+                question: "The new girl is _______ than me.",
+                options: ["a) shyer", "b) shyest", "c) shy"],
+                correct: 0
+            }
+        ];
+
+        let currentRound = 'girls';
+        let currentPlayer = 'player1';
+        let board = ['', '', '', '', '', '', '', '', ''];
+        let gameActive = true;
+        let pendingCell = null;
+        let girlsScore = 0;
+        let boysScore = 0;
+        
+        // Track used questions in current round
+        let usedQuestions = [];
+        let availableQuestions = [];
+
+        const rounds = {
+            girls: {
+                player1: { icon: '🌸', name: 'Girl 1', class: 'girl1' },
+                player2: { icon: '🌻', name: 'Girl 2', class: 'girl2' },
+                title: '🌸 Round 1: Girls Battle! 🌻',
+                gradient: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)'
+            },
+            boys: {
+                player1: { icon: '⚔️', name: 'Swordsman', class: 'boy1' },
+                player2: { icon: '🏹', name: 'Archer', class: 'boy2' },
+                title: '⚔️ Round 2: Swordsman vs Archer! 🏹',
+                gradient: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)'
+            }
+        };
+
+        function switchRound() {
+            currentRound = currentRound === 'girls' ? 'boys' : 'girls';
+            updateRoundDisplay();
+            newGame();
+        }
+
+        function updateRoundDisplay() {
+            const round = rounds[currentRound];
+            document.getElementById('roundIndicator').textContent = round.title;
+            document.getElementById('roundIndicator').style.background = round.gradient;
+            
+            document.getElementById('player1Icon').textContent = round.player1.icon;
+            document.getElementById('player1Name').textContent = round.player1.name;
+            document.getElementById('player2Icon').textContent = round.player2.icon;
+            document.getElementById('player2Name').textContent = round.player2.name;
+        }
+
+        function switchPlayer() {
+            currentPlayer = currentPlayer === 'player1' ? 'player2' : 'player1';
+            updatePlayerDisplay();
+            const round = rounds[currentRound];
+            const player = currentPlayer === 'player1' ? round.player1 : round.player2;
+            document.getElementById('status').textContent = `${player.name}'s turn!`;
+        }
+
+        function updatePlayerDisplay() {
+            document.getElementById('player1').classList.toggle('active', currentPlayer === 'player1');
+            document.getElementById('player2').classList.toggle('active', currentPlayer === 'player2');
+        }
+
+        // Get random question without repetition
+        function getRandomQuestion() {
+            // If all questions used, reset the pool
+            if (availableQuestions.length === 0) {
+                availableQuestions = questions.map((_, index) => index);
+                usedQuestions = [];
+            }
+            
+            // Pick random index from available questions
+            const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+            const questionIndex = availableQuestions[randomIndex];
+            
+            // Move from available to used
+            availableQuestions.splice(randomIndex, 1);
+            usedQuestions.push(questionIndex);
+            
+            return questions[questionIndex];
+        }
+
+        function showQuiz(cellIndex) {
+            pendingCell = cellIndex;
+            const question = getRandomQuestion();
+            
+            document.getElementById('questionText').textContent = question.question;
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => checkAnswer(index, question.correct, optionDiv);
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            // Show how many questions left
+            document.getElementById('questionsLeft').textContent = 
+                `📚 Questions left: ${availableQuestions.length}`;
+
+            document.getElementById('quizModal').classList.add('active');
+        }
+
+        function checkAnswer(selected, correct, optionElement) {
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach((opt, idx) => {
+                opt.classList.add('disabled');
+                if (idx === correct) {
+                    opt.classList.add('correct');
+                } else if (idx === selected && selected !== correct) {
+                    opt.classList.add('wrong');
+                }
+            });
+
+            setTimeout(() => {
+                document.getElementById('quizModal').classList.remove('active');
+                
+                if (selected === correct) {
+                    makeMove(pendingCell);
+                } else {
+                    const round = rounds[currentRound];
+                    const player = currentPlayer === 'player1' ? round.player1 : round.player2;
+                    document.getElementById('status').textContent = 
+                        `❌ Wrong! ${player.name} tries again.`;
+                    document.getElementById('status').style.color = '#dc3545';
+                    setTimeout(() => {
+                        document.getElementById('status').style.color = '#667eea';
+                        document.getElementById('status').textContent = 
+                            `${player.name}'s turn!`;
+                    }, 2000);
+                }
+            }, 1500);
+        }
+
+        function makeMove(cellIndex) {
+            if (board[cellIndex] !== '' || !gameActive) return;
+
+            const round = rounds[currentRound];
+            const playerClass = currentPlayer === 'player1' ? round.player1.class : round.player2.class;
+            const playerIcon = currentPlayer === 'player1' ? round.player1.icon : round.player2.icon;
+
+            board[cellIndex] = currentPlayer;
+            const cell = document.querySelector(`[data-index="${cellIndex}"]`);
+            cell.textContent = playerIcon;
+            cell.classList.add('taken', playerClass);
+
+            if (checkWin()) {
+                gameActive = false;
+                const winner = currentPlayer === 'player1' ? round.player1.name : round.player2.name;
+                
+                if (currentRound === 'girls') {
+                    girlsScore++;
+                    document.getElementById('girlsScore').textContent = girlsScore;
+                } else {
+                    boysScore++;
+                    document.getElementById('boysScore').textContent = boysScore;
+                }
+
+                document.getElementById('winnerMessage').innerHTML = 
+                    `🎉 ${winner} Wins!`;
+                document.getElementById('winnerMessage').style.display = 'block';
+                document.getElementById('status').textContent = 'Game Over!';
+                return;
+            }
+
+            if (board.every(cell => cell !== '')) {
+                gameActive = false;
+                document.getElementById('winnerMessage').textContent = "🤝 It's a Draw!";
+                document.getElementById('winnerMessage').style.display = 'block';
+                document.getElementById('status').textContent = 'Game Over!';
+                return;
+            }
+
+            switchPlayer();
+        }
+
+        function checkWin() {
+            const winPatterns = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ];
+
+            const winningPattern = winPatterns.find(pattern => {
+                return pattern.every(index => board[index] === currentPlayer);
+            });
+
+            if (winningPattern) {
+                highlightWinningCells(winningPattern);
+                return true;
+            }
+            return false;
+        }
+
+        function highlightWinningCells(pattern) {
+            const round = rounds[currentRound];
+            const playerClass = currentPlayer === 'player1' ? round.player1.class : round.player2.class;
+            
+            pattern.forEach(index => {
+                const cell = document.querySelector(`[data-index="${index}"]`);
+                cell.classList.add('winner', playerClass);
+            });
+        }
+
+        function newGame() {
+            board = ['', '', '', '', '', '', '', '', ''];
+            gameActive = true;
+            currentPlayer = 'player1';
+            pendingCell = null;
+            
+            // Reset question tracking for new game
+            usedQuestions = [];
+            availableQuestions = questions.map((_, index) => index);
+
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.textContent = '';
+                cell.classList.remove('taken', 'girl1', 'girl2', 'boy1', 'boy2', 'winner');
+            });
+
+            document.getElementById('winnerMessage').style.display = 'none';
+            const round = rounds[currentRound];
+            document.getElementById('status').textContent = 
+                `${round.player1.name}'s turn!`;
+            updatePlayerDisplay();
+        }
+
+        document.querySelectorAll('.cell').forEach(cell => {
+            cell.addEventListener('click', () => {
+                const cellIndex = parseInt(cell.getAttribute('data-index'));
+                if (board[cellIndex] === '' && gameActive) {
+                    showQuiz(cellIndex);
+                }
+            });
+        });
+
+        // Initialize
+        updateRoundDisplay();
+        availableQuestions = questions.map((_, index) => index);
+    </script>
+</body>
+</html>
